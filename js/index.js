@@ -160,29 +160,56 @@ class AboutPart extends Part {
   }
 }
 
+// The home page shows the next 3 events that haven't happened yet, worked out from today's date
+// every time the page opens. Past events drop off on their own. Same event list as the Events page.
+var HOME_EVENTS = [{"name": "Supply Chain Week BC", "kind": "ext", "kindName": "External event", "iso": "2026-09-14", "full": "Mon, Sep 14", "link": "#showpass-sc-week-bc"}, {"name": "Supply Chain Summit", "kind": "ext", "kindName": "External event", "iso": "2026-09-15", "full": "Tue, Sep 15", "link": "#showpass-sc-summit"}, {"name": "Launch Party", "kind": "panel", "kindName": "Panel", "iso": "2026-09-22", "full": "Tue, Sep 22", "link": "#showpass-launch-party"}, {"name": "Bullwhip Blitz", "kind": "work", "kindName": "Workshop", "iso": "2026-10-07", "full": "Wed, Oct 7", "link": "#showpass-bullwhip-blitz"}, {"name": "Women in Supply Chain Night", "kind": "panel", "kindName": "Panel", "iso": "2026-10-28", "full": "Wed, Oct 28", "link": "#showpass-wisc-night"}, {"name": "YVR Tour", "kind": "tour", "kindName": "Tour", "iso": "2026-11-06", "full": "Fri, Nov 6", "link": "#showpass-yvr-tour"}, {"name": "First Sem Case Competition", "kind": "comp", "kindName": "Case competition", "iso": "2026-11-28", "full": "Sat, Nov 28", "link": "#showpass-case-comp-1"}, {"name": "Connect Trek", "kind": "net", "kindName": "Networking", "iso": "2026-12-03", "full": "Thu, Dec 3", "link": "https://www.showpass.com/connect-trek-2/"}, {"name": "Study with SCOA: COMM 204", "kind": "tutor", "kindName": "Study session", "iso": "2026-12-17", "full": "Thu, Dec 17", "link": "https://www.instagram.com/ubc.scoa/"}, {"name": "Labatt Breweries Facility Tour", "kind": "tour", "kindName": "Tour", "iso": "2027-01-15", "full": "Fri, Jan 15", "link": "https://www.instagram.com/ubc.scoa/"}, {"name": "Amazon Warehouse Tour", "kind": "tour", "kindName": "Tour", "iso": "2027-02-10", "full": "Wed, Feb 10", "link": "https://www.instagram.com/ubc.scoa/"}, {"name": "Supply Chain Symposium", "kind": "sym", "kindName": "Conference", "iso": "2027-03-06", "full": "Sat, Mar 6", "link": "https://www.instagram.com/ubc.scoa/"}, {"name": "Industry Connect", "kind": "net", "kindName": "Networking", "iso": "2027-03-31", "full": "Wed, Mar 31", "link": "https://www.instagram.com/ubc.scoa/"}, {"name": "The Critical Path", "kind": "comp", "kindName": "Case competition", "iso": "2027-03", "full": "March 2027", "link": "https://www.instagram.com/ubc.scoa/"}];
+var HOME_ICONS = {"comp": "M8 4h8v4.5a4 4 0 0 1-8 0V4ZM8 5.5H5.5a2.6 2.6 0 0 0 2.7 3.6M16 5.5h2.5a2.6 2.6 0 0 1-2.7 3.6M12 12.5v3.5M9 20h6M10 16h4v4h-4z", "net": "M6 21a2.2 2.2 0 1 0 0-4.4A2.2 2.2 0 0 0 6 21ZM18 7.4A2.2 2.2 0 1 0 18 3a2.2 2.2 0 0 0 0 4.4ZM6 16.6v-3.1A3.5 3.5 0 0 1 9.5 10h5A3.5 3.5 0 0 0 18 6.5v-.1M2.5 13.5 6 10l3.5 3.5", "tutor": "M3 5.5C5 4.5 8.5 4.5 12 6.5c3.5-2 7-2 9-1V19c-2-1-5.5-1-9 1-3.5-2-7-2-9-1V5.5ZM12 6.5V20", "work": "M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17v3h3l5.5-5.5a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.4-.6-.6-2.4 2.4-2.4Z", "social": "M5 4h6l-1 6.5a2 2 0 0 1-4 0L5 4ZM13 4h6l-1 6.5a2 2 0 0 1-4 0L13 4ZM8 12.5V19M16 12.5V19M5.5 20h5M13.5 20h5", "panel": "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6", "tour": "M3 6h11v10H3zM14 9h4l3 3v4h-7M7 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z", "sym": "M3 20h18M5 20v-9M9.7 20v-9M14.3 20v-9M19 20v-9M3 11 12 4l9 7Z", "ext": "M14 4h6v6M20 4l-8.5 8.5M18 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5.5"};
+var HOME_IG = 'https://www.instagram.com/ubc.scoa/';
+function homeUpcoming() {
+  var n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  return HOME_EVENTS.filter(function (e) {
+    var p = (e.iso || '').split('-');
+    if (p.length < 2) return false;
+    // a day stays "upcoming" until it's over; a month with no exact day yet stays until the month ends
+    var last = p.length === 2 ? new Date(+p[0], +p[1], 0) : new Date(+p[0], +p[1] - 1, +p[2]);
+    return last >= today;
+  });
+}
+
 class EventsPart extends Part {
   constructor(props) {
     super(props);
+    var list = homeUpcoming().slice(0, 3);
+    // nothing scheduled yet: point people to Instagram instead of showing an empty list
+    if (!list.length) list = [{ name: 'More events on the way', kind: 'net', kindName: 'Follow us for dates', full: 'Coming soon', link: HOME_IG }];
+    this.list = list;
     this.state = { active: 0, auto: true };
     var self = this;
-    this.picks = [0, 1, 2].map(function (i) { return function () { self.setState({ active: i, auto: false }); }; });
+    this.picks = list.map(function (e, i) { return function () { self.setState({ active: i, auto: false }); }; });
   }
   componentDidMount() {
     var self = this;
     this.iv = setInterval(function () {
       var on = self.props.autoplay == null ? true : !!self.props.autoplay;
-      if (on && self.state.auto) self.setState(function (s) { return { active: (s.active + 1) % 3 }; });
+      if (on && self.state.auto && self.list.length > 1) self.setState(function (s) { return { active: (s.active + 1) % self.list.length }; });
     }, 2800);
   }
   componentWillUnmount() { clearInterval(this.iv); }
   renderVals() {
-    var a = this.state.active, v = { rootClass: 'e2 play', trolleyTop: a * 132 + 66 };
-    for (var i = 0; i < 3; i++) {
-      v['s' + i] = 'st' + (i === a ? ' on' : '');
-      v['t' + i] = i === a ? ' on' : '';
-      v['pick' + i] = this.picks[i];
-    }
-    return v;
+    var a = this.state.active, picks = this.picks;
+    var rows = this.list.map(function (e, i) {
+      var tickets = /showpass\.com/.test(e.link), insta = /instagram\.com/.test(e.link);
+      return {
+        left: i % 2 === 0, right: i % 2 === 1, side: i % 2 === 0 ? 'L' : 'R',
+        on: i === a ? ' on' : '', st: 'st' + (i === a ? ' on' : ''), num: (i < 9 ? '0' : '') + (i + 1),
+        name: e.name, kind: e.kindName, date: e.full, href: e.link || HOME_IG,
+        cta: tickets ? 'Tickets' : insta ? 'Instagram' : 'Details',
+        aria: tickets ? 'Get tickets for ' + e.name + ' on Showpass' : insta ? 'Updates on Instagram for ' + e.name : 'Learn more about ' + e.name,
+        icon: HOME_ICONS[e.kind] || HOME_ICONS.net, pick: picks[i],
+        ccDelay: 500 + i * 130, cardDelay: 620 + i * 130, ddDelay: 720 + i * 130
+      };
+    });
+    return { rootClass: 'e2 play', trolleyTop: a * 132 + 66, rows: rows };
   }
 }
 
@@ -509,9 +536,9 @@ function __view(__v) {
   <div class="rail">
     <span class="track" aria-hidden="true"></span>
     <span class="trolley" style="top: ${__S(__v.e_trolleyTop)}px" aria-hidden="true"></span>
-    <div class="rw"><div class="cl"><a class="card L${__S(__v.e_t0)}" href="https://www.showpass.com/connect-trek-2/" target="_blank" rel="noopener" style="animation-delay: 620ms" onMouseEnter=${__v.e_pick0} onFocus=${__v.e_pick0} aria-label="Get tickets for Connect Trek on Showpass"><span class="cic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21a2.2 2.2 0 1 0 0-4.4A2.2 2.2 0 0 0 6 21ZM18 7.4A2.2 2.2 0 1 0 18 3a2.2 2.2 0 0 0 0 4.4ZM6 16.6v-3.1A3.5 3.5 0 0 1 9.5 10h5A3.5 3.5 0 0 0 18 6.5v-.1"></path><path d="M2.5 13.5 6 10l3.5 3.5"></path></svg></span><span class="ctx"><strong>Connect Trek</strong><small>Networking event</small><span class="mdt">Thu, Dec 3</span></span><span class="cgo"><span>Tickets</span><span class="cdot"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></span><i class="cn cn1"></i><i class="cn cn2"></i><i class="cn cn3"></i><i class="cn cn4"></i></a></div><div class="cc" style="animation-delay: 500ms"><span class=${__v.e_s0} style="animation-delay: 500ms">01</span></div><div class="cr"><span class="dd" style="animation-delay: 720ms">Thu, Dec 3</span></div></div>
-    <div class="rw"><div class="cl"><span class="dd" style="animation-delay: 850ms">Thu, Dec 17</span></div><div class="cc" style="animation-delay: 630ms"><span class=${__v.e_s1} style="animation-delay: 630ms">02</span></div><div class="cr"><a class="card R${__S(__v.e_t1)}" href="https://www.instagram.com/ubc.scoa/" target="_blank" rel="noopener" style="animation-delay: 750ms" onMouseEnter=${__v.e_pick1} onFocus=${__v.e_pick1} aria-label="Updates on Instagram for Study with SCOA: COMM 204"><span class="cic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5 4.5 8.5 4.5 12 6.5c3.5-2 7-2 9-1V19c-2-1-5.5-1-9 1-3.5-2-7-2-9-1V5.5ZM12 6.5V20"></path></svg></span><span class="ctx"><strong>Study with SCOA: COMM 204</strong><small>Tutoring for COMM 204</small><span class="mdt">Thu, Dec 17</span></span><span class="cgo"><span>Instagram</span><span class="cdot"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></span><i class="cn cn1"></i><i class="cn cn2"></i><i class="cn cn3"></i><i class="cn cn4"></i></a></div></div>
-    <div class="rw"><div class="cl"><a class="card L${__S(__v.e_t2)}" href="https://www.instagram.com/ubc.scoa/" target="_blank" rel="noopener" style="animation-delay: 880ms" onMouseEnter=${__v.e_pick2} onFocus=${__v.e_pick2} aria-label="Updates on Instagram for the Labatt Breweries Facility Tour"><span class="cic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7M7 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"></path></svg></span><span class="ctx"><strong>Labatt Breweries Facility Tour</strong><small>Facility tour</small><span class="mdt">Fri, Jan 15</span></span><span class="cgo"><span>Instagram</span><span class="cdot"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></span><i class="cn cn1"></i><i class="cn cn2"></i><i class="cn cn3"></i><i class="cn cn4"></i></a></div><div class="cc" style="animation-delay: 760ms"><span class=${__v.e_s2} style="animation-delay: 760ms">03</span></div><div class="cr"><span class="dd" style="animation-delay: 980ms">Fri, Jan 15</span></div></div>
+    ${(__v.e_rows || []).map((r, $index) => __html`
+    <div class="rw"><div class="cl">${r?.left ? __html`<a class="card ${__S(r?.side)}${__S(r?.on)}" href=${r?.href} target="_blank" rel="noopener" style="animation-delay: ${__S(r?.cardDelay)}ms" onMouseEnter=${r?.pick} onFocus=${r?.pick} aria-label=${r?.aria}><span class="cic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${r?.icon}></path></svg></span><span class="ctx"><strong>${r?.name}</strong><small>${r?.kind}</small><span class="mdt">${r?.date}</span></span><span class="cgo"><span>${r?.cta}</span><span class="cdot"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></span><i class="cn cn1"></i><i class="cn cn2"></i><i class="cn cn3"></i><i class="cn cn4"></i></a>` : null}${r?.right ? __html`<span class="dd" style="animation-delay: ${__S(r?.ddDelay)}ms">${r?.date}</span>` : null}</div><div class="cc" style="animation-delay: ${__S(r?.ccDelay)}ms"><span class=${r?.st} style="animation-delay: ${__S(r?.ccDelay)}ms">${r?.num}</span></div><div class="cr">${r?.right ? __html`<a class="card ${__S(r?.side)}${__S(r?.on)}" href=${r?.href} target="_blank" rel="noopener" style="animation-delay: ${__S(r?.cardDelay)}ms" onMouseEnter=${r?.pick} onFocus=${r?.pick} aria-label=${r?.aria}><span class="cic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${r?.icon}></path></svg></span><span class="ctx"><strong>${r?.name}</strong><small>${r?.kind}</small><span class="mdt">${r?.date}</span></span><span class="cgo"><span>${r?.cta}</span><span class="cdot"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></span><i class="cn cn1"></i><i class="cn cn2"></i><i class="cn cn3"></i><i class="cn cn4"></i></a>` : null}${r?.left ? __html`<span class="dd" style="animation-delay: ${__S(r?.ddDelay)}ms">${r?.date}</span>` : null}</div></div>
+    `)}
   </div>
 </section>
 </div>
